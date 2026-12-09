@@ -6,28 +6,7 @@
 
 ## 系统架构
 
-```mermaid
-graph TD
-    subgraph 采集线程
-        A[摄像头] --> B[帧缓冲区]
-    end
-    
-    subgraph 处理线程
-        B --> C[SCRFD 人脸检测]
-        C --> D[ArcFace 特征提取]
-        D --> E[余弦相似度匹配]
-        E --> F{匹配结果}
-        F -->|已注册| G[考勤记录]
-        F -->|陌生人| H[抓拍去重]
-    end
-    
-    subgraph UI线程
-        B --> I[实时画面渲染]
-        E --> J[标注框+姓名+距离]
-        G --> K[日志面板]
-        H --> K
-    end
-```
+<img src="images/system-architecture.png" width="520" alt="系统架构图：采集、处理和 UI 三线程的数据流，以及考勤记录和陌生人抓拍分支">
 
 ## 核心设计决策
 
@@ -77,23 +56,7 @@ graph TD
 
 **容错策略**：
 
-```mermaid
-graph TD
-    A[启动] --> B{按设备类型选后端序列}
-    B -->|常规设备 ID≤10| C1[MSMF → 默认 → CAP_ANY]
-    B -->|高索引/虚拟设备 ID>10| C2[CAP_ANY → DSHOW → 默认]
-    C1 --> D{任一后端可打开?}
-    C2 --> D
-    D -->|成功| C[正常采集]
-    D -->|全部失败| E[等待 5s 重试]
-    E --> B
-
-    C --> F{帧读取失败?}
-    F -->|连续 30 帧失败| G[判定断线]
-    G --> H[释放摄像头 + 驱动复位延迟]
-    H --> E
-    F -->|偶尔失败| C
-```
+<img src="images/camera-recovery.png" width="410" alt="摄像头容错流程图：按设备选择后端，打开失败或连续读取失败后等待并重试">
 
 **关键设计**：
 - 启动回退（多后端优先级）：import cv2 前设 `OPENCV_VIDEOIO_PRIORITY_MSMF=1000`。常规 USB 摄像头首选 **MSMF**（Windows Media Foundation 对标准 UVC 支持最好）→ 默认 → CAP_ANY；高索引/虚拟摄像头（非标准 UVC）走 CAP_ANY → DSHOW → 默认。
