@@ -6,7 +6,7 @@
 
 ## 系统架构
 
-<img src="images/system-architecture.png" width="520" alt="系统架构图：采集、处理和 UI 三线程的数据流，以及考勤记录和陌生人抓拍分支">
+<a href="images/system-architecture.png"><img src="images/system-architecture.png" width="330" alt="系统架构图：采集、处理和 UI 三线程的数据流，以及考勤记录和陌生人抓拍分支"></a>
 
 ## 核心设计决策
 
@@ -56,7 +56,7 @@
 
 **容错策略**：
 
-<img src="images/camera-recovery.png" width="410" alt="摄像头容错流程图：按设备选择后端，打开失败或连续读取失败后等待并重试">
+<a href="images/camera-recovery.png"><img src="images/camera-recovery.png" width="185" alt="摄像头容错流程图：按设备选择后端，打开失败或连续读取失败后等待并重试"></a>
 
 **关键设计**：
 - 启动回退（多后端优先级）：import cv2 前设 `OPENCV_VIDEOIO_PRIORITY_MSMF=1000`。常规 USB 摄像头首选 **MSMF**（Windows Media Foundation 对标准 UVC 支持最好）→ 默认 → CAP_ANY；高索引/虚拟摄像头（非标准 UVC）走 CAP_ANY → DSHOW → 默认。
